@@ -61,11 +61,15 @@ def readability(texts):
     return round(sum(grades) / len(grades), 1) if grades else None
 
 
-def evaluate(system):
+def evaluate(system, match=None):
     out_file = DATA_DIR / f"{system}_outputs.json"
     if not out_file.exists():
         sys.exit(f"{out_file} not found. Run the {system} system first.")
     outputs = json.loads(out_file.read_text(encoding="utf-8"))
+    if match:   # only score families the other system has also finished, for a fair comparison
+        other = json.loads((DATA_DIR / f"{match}_outputs.json").read_text(encoding="utf-8"))
+        keep = {o["family_id"] for o in other}
+        outputs = [o for o in outputs if o["family_id"] in keep]
     families = {f["family_id"]: f for f in json.loads((DATA_DIR / "families.json").read_text(encoding="utf-8"))}
     truths = {t["family_id"]: t for t in json.loads((DATA_DIR / "ground_truth.json").read_text(encoding="utf-8"))}
 
@@ -196,8 +200,10 @@ def evaluate(system):
     }
 
     RESULTS_DIR.mkdir(exist_ok=True)
-    (RESULTS_DIR / f"{system}_metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
-    with open(RESULTS_DIR / f"{system}_errors.csv", "w", newline="", encoding="utf-8") as f:
+    tag = f"{system}_matched_to_{match}" if match else system   # don't overwrite the full results
+    metrics["system"] = tag
+    (RESULTS_DIR / f"{tag}_metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    with open(RESULTS_DIR / f"{tag}_errors.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["family_id", "name", "error", "truth", "predicted"])
         w.writeheader()
         w.writerows(errors)
@@ -223,4 +229,9 @@ def show(metrics, n_errors):
 
 
 if __name__ == "__main__":
-    show(*evaluate(sys.argv[1] if len(sys.argv) > 1 else "baseline"))
+    # python evaluate.py baseline                    -> all families
+    # python evaluate.py baseline --match multi_agent -> only families multi_agent has finished
+    args = sys.argv[1:]
+    system = args[0] if args else "baseline"
+    match = args[args.index("--match") + 1] if "--match" in args else None
+    show(*evaluate(system, match))

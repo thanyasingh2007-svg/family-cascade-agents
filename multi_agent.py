@@ -1,5 +1,5 @@
 """
-multiagent.py
+multi_agent.py
 The MULTI-AGENT system, built with LangGraph:
 
   history --> [1. Pedigree agent] --> [2. Tree checker] --(problems? retry, max 2)--+
@@ -12,10 +12,10 @@ The MULTI-AGENT system, built with LangGraph:
                                         v
               [4. Writer agent] --> [5. Letter checker] --(problems? rewrite, max 2)--> done
 
-Run:  python multiagent.py --n 10       (first 10 families, to test)
-      python multiagent.py               (all families; resumes where it stopped)
+Run:  python multi_agent.py --n 10       (first 10 families, to test)
+      python multi_agent.py               (all families; resumes where it stopped)
 
-Output: data/multiagent_outputs.json  -> then score it:  python evaluate.py multiagent
+Output: data/multi_agent_outputs.json  -> then score it:  python evaluate.py multi_agent
 """
 
 import argparse
@@ -32,7 +32,7 @@ from inheritance_tool import compute_risks
 from schemas import Letter
 
 DATA_DIR = Path("data")
-OUT_FILE = DATA_DIR / "multiagent_outputs.json"
+OUT_FILE = DATA_DIR / "multi_agent_outputs.json"
 MODEL = "gemini-3.5-flash-lite"
 MAX_TREE_RETRIES = 2
 MAX_LETTER_ROUNDS = 2
@@ -370,7 +370,7 @@ def main():
               f"tree tries {final['tree_attempts']}, {seconds}s)")
         time.sleep(args.delay)
 
-    print(f"\nSaved {len(done)} outputs to {OUT_FILE}. Now run:  python evaluate.py multiagent")
+    print(f"\nSaved {len(done)} outputs to {OUT_FILE}. Now run:  python evaluate.py multi_agent")
 
 
 if __name__ == "__main__":
