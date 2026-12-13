@@ -1,0 +1,11 @@
+langgraph
+langchain-google-genai
+pydantic
+networkx
+faker
+pandas
+textstat
+streamlit
+graphviz
+python-dotenv
+tqdm

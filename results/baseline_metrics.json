@@ -1,0 +1,75 @@
+{
+  "system": "baseline",
+  "families": 300,
+  "1_reading_the_history": {
+    "relatives_found": 0.971,
+    "invented_relatives": 7,
+    "patient_listed_as_relative": 16,
+    "alive_deceased_correct": 0.996,
+    "adopted_correct": 0.986,
+    "age_correct_under_25": 0.995
+  },
+  "2_risk_assessment": {
+    "at_risk": {
+      "precision": 0.973,
+      "recall": 0.895,
+      "f1": 0.932
+    },
+    "probability_correct": 0.76,
+    "by_inheritance": {
+      "autosomal_dominant": {
+        "precision": 1.0,
+        "recall": 0.966,
+        "f1": 0.983
+      },
+      "autosomal_recessive": {
+        "precision": 1.0,
+        "recall": 0.804,
+        "f1": 0.891
+      },
+      "x_linked_recessive": {
+        "precision": 0.708,
+        "recall": 0.799,
+        "f1": 0.751
+      }
+    }
+  },
+  "3_testing_recommendations": {
+    "test_now": {
+      "precision": 0.972,
+      "recall": 0.911,
+      "f1": 0.94
+    },
+    "child_tested_too_early": 1,
+    "test_recommended_for_deceased": 15,
+    "by_inheritance": {
+      "autosomal_dominant": {
+        "precision": 0.991,
+        "recall": 0.962,
+        "f1": 0.976
+      },
+      "autosomal_recessive": {
+        "precision": 1.0,
+        "recall": 0.843,
+        "f1": 0.915
+      },
+      "x_linked_recessive": {
+        "precision": 0.705,
+        "recall": 0.764,
+        "f1": 0.733
+      }
+    }
+  },
+  "4_letters": {
+    "letters_written": 2535,
+    "coverage_of_people_who_need_one": 0.911,
+    "unneeded_letters": 79,
+    "with_doctor_or_counsellor_referral": 0.997,
+    "with_diagnosis_language": 40,
+    "reading_grade_level": 11.7
+  },
+  "5_cost": {
+    "median_seconds_per_family": 5.6,
+    "avg_llm_calls_per_family": 1.0
+  }
+}

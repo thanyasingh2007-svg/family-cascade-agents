@@ -1,0 +1,68 @@
+{
+  "_note": "Simplified for a research prototype, not clinical guidance. Sources: MedlinePlus Genetics and GeneReviews.",
+  "conditions": [
+    {
+      "gene": "BRCA1",
+      "condition": "Hereditary breast and ovarian cancer syndrome",
+      "inheritance": "autosomal_dominant",
+      "onset": "adult",
+      "test_children": false,
+      "carrier_relevant": false,
+      "relative_advice": "Adult relatives can speak to a doctor or genetic counsellor about genetic testing. People who carry the variant may be offered earlier or more frequent cancer screening."
+    },
+    {
+      "gene": "BRCA2",
+      "condition": "Hereditary breast and ovarian cancer syndrome",
+      "inheritance": "autosomal_dominant",
+      "onset": "adult",
+      "test_children": false,
+      "carrier_relevant": false,
+      "relative_advice": "Adult relatives can speak to a doctor or genetic counsellor about genetic testing. People who carry the variant may be offered earlier or more frequent cancer screening."
+    },
+    {
+      "gene": "MLH1",
+      "condition": "Lynch syndrome",
+      "inheritance": "autosomal_dominant",
+      "onset": "adult",
+      "test_children": false,
+      "carrier_relevant": false,
+      "relative_advice": "Adult relatives can speak to a doctor or genetic counsellor about genetic testing. People who carry the variant may be offered earlier bowel screening such as colonoscopy."
+    },
+    {
+      "gene": "LDLR",
+      "condition": "Familial hypercholesterolemia",
+      "inheritance": "autosomal_dominant",
+      "onset": "childhood",
+      "test_children": true,
+      "carrier_relevant": false,
+      "relative_advice": "Relatives, including children, can speak to a doctor about a cholesterol check and genetic testing, because high cholesterol from this condition can be treated early."
+    },
+    {
+      "gene": "HBB",
+      "condition": "Beta-thalassemia",
+      "inheritance": "autosomal_recessive",
+      "onset": "childhood",
+      "test_children": true,
+      "carrier_relevant": true,
+      "relative_advice": "Adult relatives can ask a doctor about carrier testing, especially before planning a family. Carriers are usually healthy but can pass the variant to their children."
+    },
+    {
+      "gene": "CFTR",
+      "condition": "Cystic fibrosis",
+      "inheritance": "autosomal_recessive",
+      "onset": "childhood",
+      "test_children": true,
+      "carrier_relevant": true,
+      "relative_advice": "Adult relatives can ask a doctor about carrier testing, especially before planning a family. Carriers are usually healthy but can pass the variant to their children."
+    },
+    {
+      "gene": "DMD",
+      "condition": "Duchenne muscular dystrophy",
+      "inheritance": "x_linked_recessive",
+      "onset": "childhood",
+      "test_children": true,
+      "carrier_relevant": true,
+      "relative_advice": "Female relatives can ask a doctor about carrier testing. Young boys in the family who may be at risk can be checked by a doctor, since symptoms start in childhood."
+    }
+  ]
+}
