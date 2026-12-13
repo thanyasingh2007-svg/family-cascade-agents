@@ -2,7 +2,7 @@
 multi_agent.py
 The MULTI-AGENT system, built with LangGraph:
 
-  history --> [1. Pedigree agent] --> [2. Tree checker] --(problems? retry, max 2)--+
+  history --> [1. Pedigree agent] --> [2. Tree checker: structure + deaths/adoptions vs text] --(problems? retry, max 2)--+
                      ^                                                            |
                      +------------------------------------------------------------+
                                         | tree OK
@@ -29,6 +29,7 @@ from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
 from inheritance_tool import compute_risks
+from write_histories import death_mentions, problems as text_problems
 from schemas import Letter
 
 DATA_DIR = Path("data")
@@ -163,7 +164,31 @@ def check_tree(state):
             problems.append(f"{name} is an aunt/uncle, so their parents must be the patient's grandparents.")
         if "cousin" in r and not ({p.get("mother"), p.get("father")} & aunts_uncles):
             problems.append(f"{name} is a cousin, so one parent must be an aunt or uncle in the list.")
+    problems += check_against_text(ped, state["history"]["text"])
     return {"tree_problems": problems}
+
+
+def check_against_text(ped, text):
+    """Compare the tree with the history text itself: deaths, adoptions, invented people.
+    Uses the same checks every history already passed against the TRUE family,
+    so a correct tree never triggers them."""
+    as_family = {"people": [{"name": p["name"], "alive": p["alive"], "adopted": p["adopted"]}
+                            for p in ped["people"]]}
+    messages = []
+    for issue in text_problems(text, as_family):
+        if issue.startswith("left out "):
+            name = issue[len("left out "):]
+            messages.append(f"{name} is not mentioned in the history. Remove anyone who isn't mentioned.")
+        elif "alive but described as deceased" in issue:
+            name = issue.split(" is alive")[0]
+            messages.append(f"The history says {name} has died. Set alive = false for {name}.")
+        elif "not stated as deceased" in issue:
+            name = issue.split(" not stated")[0]
+            messages.append(f"The history does not say {name} has died. Check alive for {name}.")
+        elif "not stated as adopted" in issue:
+            name = issue.split(" not stated")[0]
+            messages.append(f"The history does not say {name} is adopted. Check adopted for {name}.")
+    return messages
 
 
 def after_tree_check(state):
@@ -179,7 +204,15 @@ def risk_tool(state):
     by_name = {p["name"]: p for p in ped["people"]}
     if ped["patient_name"] not in by_name:      # tree unusable even after retries
         return {"assessments": []}
-    risks = compute_risks(ped["people"], ped["patient_name"], state["condition"])
+    # safety net: if retries ran out and the text still clearly says someone has died,
+    # mark them deceased rather than risk sending a letter to a person who has died
+    log = state.get("log", [])
+    dead_in_text = death_mentions(state["history"]["text"], list(by_name))
+    for name in dead_in_text:
+        if by_name[name]["alive"] and name != ped["patient_name"]:
+            by_name[name]["alive"] = False
+            log = log + [f"safety override: marked {name} deceased (history says they died)"]
+    risks = compute_risks(list(by_name.values()), ped["patient_name"], state["condition"])
     assessments = []
     for r in risks:
         p = by_name[r["name"]]
@@ -189,7 +222,7 @@ def risk_tool(state):
             "risk_type": r["risk_type"], "probability": r["probability"],
             "recommend_test_now": r["recommend_test_now"],
             "reasoning": "Calculated by the inheritance tool from the family tree."})
-    return {"assessments": assessments}
+    return {"assessments": assessments, "log": log}
 
 
 # ================================================================ 4. writer agent
