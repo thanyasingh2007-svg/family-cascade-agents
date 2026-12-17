@@ -1,52 +1,52 @@
 {
   "system": "baseline_matched_to_multi_agent",
-  "families": 209,
+  "families": 300,
   "1_reading_the_history": {
-    "relatives_found": 0.972,
-    "invented_relatives": 2,
-    "patient_listed_as_relative": 13,
-    "alive_deceased_correct": 0.995,
-    "adopted_correct": 0.987,
-    "age_correct_under_25": 0.994
+    "relatives_found": 0.971,
+    "invented_relatives": 7,
+    "patient_listed_as_relative": 16,
+    "alive_deceased_correct": 0.999,
+    "adopted_correct": 0.986,
+    "age_correct_under_25": 0.995
   },
   "2_risk_assessment": {
     "at_risk": {
-      "precision": 0.97,
-      "recall": 0.896,
-      "f1": 0.932
+      "precision": 0.974,
+      "recall": 0.897,
+      "f1": 0.934
     },
-    "probability_correct": 0.746,
+    "probability_correct": 0.759,
     "by_inheritance": {
       "autosomal_dominant": {
         "precision": 1.0,
-        "recall": 0.969,
-        "f1": 0.984
+        "recall": 0.97,
+        "f1": 0.985
       },
       "autosomal_recessive": {
         "precision": 1.0,
-        "recall": 0.8,
-        "f1": 0.889
+        "recall": 0.804,
+        "f1": 0.891
       },
       "x_linked_recessive": {
-        "precision": 0.68,
-        "recall": 0.815,
-        "f1": 0.742
+        "precision": 0.708,
+        "recall": 0.799,
+        "f1": 0.751
       }
     }
   },
   "3_testing_recommendations": {
     "test_now": {
-      "precision": 0.967,
-      "recall": 0.915,
-      "f1": 0.94
+      "precision": 0.977,
+      "recall": 0.913,
+      "f1": 0.944
     },
-    "child_tested_too_early": 0,
-    "test_recommended_for_deceased": 14,
+    "child_tested_too_early": 1,
+    "test_recommended_for_deceased": 1,
     "by_inheritance": {
       "autosomal_dominant": {
-        "precision": 0.988,
-        "recall": 0.967,
-        "f1": 0.977
+        "precision": 0.999,
+        "recall": 0.966,
+        "f1": 0.982
       },
       "autosomal_recessive": {
         "precision": 1.0,
@@ -54,22 +54,22 @@
         "f1": 0.915
       },
       "x_linked_recessive": {
-        "precision": 0.676,
-        "recall": 0.774,
-        "f1": 0.722
+        "precision": 0.705,
+        "recall": 0.764,
+        "f1": 0.733
       }
     }
   },
   "4_letters": {
-    "letters_written": 1800,
-    "coverage_of_people_who_need_one": 0.915,
+    "letters_written": 2528,
+    "coverage_of_people_who_need_one": 0.914,
     "unneeded_letters": 65,
-    "with_doctor_or_counsellor_referral": 0.998,
-    "with_diagnosis_language": 35,
+    "with_doctor_or_counsellor_referral": 0.997,
+    "with_diagnosis_language": 39,
     "reading_grade_level": 11.7
   },
   "5_cost": {
-    "median_seconds_per_family": 5.73,
+    "median_seconds_per_family": 5.7,
     "avg_llm_calls_per_family": 1.0
   }
 }

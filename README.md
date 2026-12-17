@@ -12,29 +12,30 @@ This project asks: can LLMs do this reliably from a messy, free-text family hist
 
 Results
 
-Both systems were scored on the same 209 families (about 3,000 relatives) by the same evaluator. (Final 300-family numbers coming soon.)
+Both systems were scored on the same 300 families (4,309 relatives) by the same evaluator.
 
 Metric	Single-prompt baseline	Multi-agent system
-Risk probability correct	74.6%	99.8%
-At-risk relatives, F1	0.932	0.979
-— X-linked conditions	0.742	0.981
-— Recessive conditions	0.889	0.970
-— Dominant conditions	0.984	0.984
-"Offer testing now", F1	0.940	0.980
-Relatives found in the history	97.2%	100%
-Patient listed as their own relative	13	1
-Letters sent to people who didn't need one	65	16
-Letters with diagnosis-style wording*	35	0
-Letter reading grade level*	11.7	6.0
-Testing recommended for a deceased relative	14	15 (fix in progress, see below)
-LLM calls per family	1	2.25
-Median time per family	5.7 s	6.0 s
+Risk probability correct	75.9%	100%
+At-risk relatives, F1	0.934	0.980
+— X-linked conditions	0.751	0.972
+— Recessive conditions	0.891	0.978
+— Dominant conditions	0.985	0.983
+"Offer testing now", F1	0.944	0.986
+Relatives found in the history	97.1%	99.9%
+Patient listed as their own relative	16	3
+Letters sent to people who didn't need one	65	4
+Letters with diagnosis-style wording*	39	0
+Letter reading grade level*	11.7	6.1
+Testing recommended for a deceased relative	1	0
+Child tested too early	1	0
+LLM calls per family	1	2.31
+Median time per family	5.7 s	12.5 s
 
 Baseline vs multi-agent results
 
 * The multi-agent letter checker uses rules similar to the evaluator's for these two metrics, so they partly measure what the system was optimised for. An independent LLM-as-judge for letter quality is planned.
 
-Key takeaway: the LLM reads family histories well, but calculates risk poorly. Moving the maths into a deterministic tool took probability accuracy from 75% to almost 100%.
+Key takeaway: the LLM reads family histories well, but calculates risk poorly. Moving the maths into a deterministic tool took probability accuracy from 76% to 100%, at the cost of about 2.3x the LLM calls and roughly double the time per family.
 
 How it works
 problems, retry up to 2x
@@ -88,10 +89,11 @@ The baseline's remaining errors were maths, not reading. It consistently doubled
 Small evals hide rare failures. A 10-family test showed 0–2 safety issues; 300 families revealed dozens (letters with diagnosis language, testing recommended for deceased relatives).
 Validate every component independently. The inheritance tool was checked against the answer key using a different method (tree structure vs relationship lookup tables). They disagreed on 8 of 4,309 relatives, which exposed a real bug: the tool let an unaffected uncle pass an X-linked variant to his daughters. After the fix: 0 disagreements.
 An over-strict checker is as harmful as a lenient one. My first check on the generated histories flagged 100 of 182 as wrong, mostly because "in her late sixties" was read as "the late". Measuring the checker's false-alarm rate before trusting it became a habit.
+Check whether an "error" is really an error before fixing the system. Both systems appeared to recommend testing for 15 deceased relatives. I built a death check and a safety override, and nothing changed. Inspecting the 15 cases showed the histories described these people as alive ("still going strong at 112"): they had been written before I fixed an age bug in the generator, and my history checker had a blind spot that let them through. The systems were reading correctly; the answer key was wrong. After fixing the checker (and testing it against every flagged sentence: 15/15 real problems caught, 0/26 false alarms) and rewriting 11 histories, the count dropped from 15 to 0.
 The data generator had bugs too. Gemini faithfully described a living 120-year-old grandfather because my age rules let ages stack up. Data quality checks caught it.
 Limitations and next steps
 Synthetic families and simplified genetics (no reduced penetrance, new mutations or prior test results).
-Deceased relatives: both systems occasionally read a death as alive. A text-vs-tree death check with a safety override has been added and is being evaluated (multi-agent v2).
+The multi-agent system still misses about 3–4% of at-risk relatives, mostly where the pedigree agent links someone to the wrong parent; the remaining errors are logged in results/multi_agent_errors.csv.
 Letter evaluation: add an independent LLM-as-judge with a rubric (clarity, kindness, accuracy, safety), plus human spot-checks.
 Test other models and compare cost vs accuracy.
 English-only histories; Tamil and Hindi histories would be a natural extension.
@@ -121,6 +123,9 @@ baseline.py	Single-prompt baseline
 multi_agent.py	LangGraph multi-agent system
 evaluate.py	Scores any system against the answer key
 analyze_errors.py	Breaks down where a system goes wrong
+debug_deceased.py	Inspects testing recommendations for deceased relatives
+drop_outputs.py	Clears chosen families from saved outputs so they can be re-run
+make_charts.py	Draws the results chart
 draw_family.py	Draws a family tree coloured by risk
 data/	Conditions, families, answer key, histories, outputs
 results/	Metrics and error logs

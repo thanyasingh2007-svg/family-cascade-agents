@@ -195,6 +195,33 @@ def death_mentions(text, names):
     return described_dead
 
 
+ALIVE_SIGNAL = re.compile(
+    r"\bstill (alive|going|around|with us|living|here)\b"
+    r"|\bis (now |somehow |remarkably |amazingly )?(about |around |approximately |roughly |nearly )?(an? \w+ )?\d+\b"
+    r"|\b(at|aged?) (age )?\d+\b|\byears old\b"
+    r"|\bin (his|her) (twenties|thirties|forties|fifties|sixties|seventies|eighties|nineties)\b",
+    re.IGNORECASE)
+SEGMENT_END = re.compile(r";|\b(while|but|though|although|whereas)\b|[.!?]", re.IGNORECASE)
+
+
+def described_as_alive(text, name, other_names):
+    """True if the text gives this person a living age or says they are still alive,
+    e.g. 'grandfather Karthik is still going strong at 112'.
+    Looks only at the words right after the name, up to the next person or clause change."""
+    # skip possessives: in "Rajesh's son is 26", the age belongs to the son, not Rajesh
+    for m in re.finditer(rf"\b{re.escape(name)}\b(?!['\u2019]s\b)", text, re.IGNORECASE):
+        rest = text[m.end():]
+        stops = [x.start() for x in [SEGMENT_END.search(rest)] if x]
+        for other in other_names:
+            o = re.search(rf"\b{re.escape(other)}\b", rest, re.IGNORECASE)
+            if o:
+                stops.append(o.start())
+        segment = rest[: min(stops)] if stops else rest
+        if ALIVE_SIGNAL.search(segment) and not DEATH_PHRASES.search(segment):
+            return True
+    return False
+
+
 def sentences_with(name, text):
     sentences = re.split(r"(?<=[.!?])\s+", text)
     return [s for s in sentences if re.search(rf"\b{re.escape(name)}\b", s, re.IGNORECASE)]
@@ -204,13 +231,15 @@ def problems(text, fam):
     """Everything wrong with a history. Empty list = good."""
     issues = [f"left out {n}" for n in missing_names(text, fam)]
     dead_by_text = death_mentions(text, [p["name"] for p in fam["people"]])
+    names = [p["name"] for p in fam["people"]]
     for p in fam["people"]:
         sents = sentences_with(p["name"], text)
         if not sents:
             continue
         if p["alive"] and p["name"] in dead_by_text:
             issues.append(f"{p['name']} is alive but described as deceased")
-        if not p["alive"] and not any(DEATH_PHRASES.search(s) for s in sents):
+        if not p["alive"] and (not any(DEATH_PHRASES.search(s) for s in sents)
+                               or described_as_alive(text, p["name"], [n for n in names if n != p["name"]])):
             issues.append(f"{p['name']} not stated as deceased")
         if p["adopted"] and not any("adopt" in s.lower() for s in sents):
             issues.append(f"{p['name']} not stated as adopted")
